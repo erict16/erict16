@@ -25,6 +25,13 @@ DISPLAY_NAMES = {
     "skills-vault": "Skills Vault",
 }
 
+SHORT_DESCRIPTIONS = {
+    "ragdoll-mail": "AI-ready mail app & CLI for macOS and Windows",
+    "oltc-selector": "Bilingual tap-changer selector & type designation tool",
+    "tuyi": "DWG/DXF CAD drawing translator (36 languages, no AutoCAD)",
+    "500words": "Private daily writing app — five hundred words a day",
+}
+
 EMOJI_RE = re.compile(
     "["
     "\U0001F1E0-\U0001F1FF"
@@ -150,6 +157,9 @@ def fetch_latest_releases(repos: list[dict[str, Any]], token: str) -> list[dict[
                 {
                     "repo": repo_name,
                     "display_name": DISPLAY_NAMES.get(repo_name, repo_name),
+                    "description": SHORT_DESCRIPTIONS.get(
+                        repo_name, strip_emoji(repo.get("description") or "")
+                    ),
                     "repo_url": repo["html_url"],
                     "tag": tag,
                     "subtitle": extract_subtitle(repo_name, tag, rel.get("name") or ""),
@@ -171,25 +181,29 @@ def render_releases_table(releases: list[dict[str, str]]) -> str:
         '<table width="100%">',
         "  <thead>",
         "    <tr>",
-        '      <th align="left" width="32%">Project</th>',
-        '      <th align="left">Latest Release</th>',
-        '      <th align="right" width="20%">Released</th>',
+        '      <th align="left" width="180px">Project</th>',
+        '      <th align="left" width="560px">Latest Release</th>',
+        '      <th align="right" width="140px">Released</th>',
         "    </tr>",
         "  </thead>",
         "  <tbody>",
     ]
     for rel in releases:
         tag_esc = html.escape(rel["tag"])
-        name_esc = html.escape(rel["display_name"])
+        name_esc = html.escape(rel["display_name"]).replace(" ", "&nbsp;")
+        date_esc = html.escape(rel["published_at"]).replace("-", "&#8209;")
+        note = rel["subtitle"] or rel.get("description") or ""
+        if len(note) > 68:
+            note = note[:67].rstrip() + "…"
         release_cell = f'<a href="{rel["url"]}"><code>{tag_esc}</code></a>'
-        if rel["subtitle"]:
-            release_cell += f' &mdash; {html.escape(rel["subtitle"])}'
+        if note:
+            release_cell += f" &nbsp;<sub>{html.escape(note)}</sub>"
         rows.extend(
             [
                 "    <tr>",
                 f'      <td><a href="{rel["repo_url"]}"><strong>{name_esc}</strong></a></td>',
                 f"      <td>{release_cell}</td>",
-                f'      <td align="right"><code>{rel["published_at"]}</code></td>',
+                f'      <td align="right"><code>{date_esc}</code></td>',
                 "    </tr>",
             ]
         )

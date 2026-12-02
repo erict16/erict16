@@ -63,26 +63,26 @@ Creator of **[Ragdoll Mail](https://erict16.github.io/ragdoll-mail/)** · **[Tuy
 <table width="100%">
   <thead>
     <tr>
-      <th align="left" width="32%">Project</th>
-      <th align="left">Latest Release</th>
-      <th align="right" width="20%">Released</th>
+      <th align="left" width="180px">Project</th>
+      <th align="left" width="560px">Latest Release</th>
+      <th align="right" width="140px">Released</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><a href="https://github.com/erict16/ragdoll-mail"><strong>Ragdoll Mail</strong></a></td>
-      <td><a href="https://github.com/erict16/ragdoll-mail/releases/tag/v0.13.1"><code>v0.13.1</code></a></td>
-      <td align="right"><code>2026-12-01</code></td>
+      <td><a href="https://github.com/erict16/ragdoll-mail"><strong>Ragdoll&nbsp;Mail</strong></a></td>
+      <td><a href="https://github.com/erict16/ragdoll-mail/releases/tag/v0.13.1"><code>v0.13.1</code></a> &nbsp;<sub>AI-ready mail app &amp; CLI for macOS and Windows</sub></td>
+      <td align="right"><code>2026&#8209;12&#8209;01</code></td>
     </tr>
     <tr>
-      <td><a href="https://github.com/erict16/oltc-selector"><strong>OLTC Selector</strong></a></td>
-      <td><a href="https://github.com/erict16/oltc-selector/releases/tag/v2.4.1"><code>v2.4.1</code></a></td>
-      <td align="right"><code>2026-11-13</code></td>
+      <td><a href="https://github.com/erict16/oltc-selector"><strong>OLTC&nbsp;Selector</strong></a></td>
+      <td><a href="https://github.com/erict16/oltc-selector/releases/tag/v2.4.1"><code>v2.4.1</code></a> &nbsp;<sub>Bilingual tap-changer selector &amp; type designation tool</sub></td>
+      <td align="right"><code>2026&#8209;11&#8209;13</code></td>
     </tr>
     <tr>
-      <td><a href="https://github.com/erict16/tuyi"><strong>Tuyi · 图译</strong></a></td>
-      <td><a href="https://github.com/erict16/tuyi/releases/tag/v0.1.15"><code>v0.1.15</code></a></td>
-      <td align="right"><code>2026-10-31</code></td>
+      <td><a href="https://github.com/erict16/tuyi"><strong>Tuyi&nbsp;·&nbsp;图译</strong></a></td>
+      <td><a href="https://github.com/erict16/tuyi/releases/tag/v0.1.15"><code>v0.1.15</code></a> &nbsp;<sub>DWG/DXF CAD drawing translator (36 languages, no AutoCAD)</sub></td>
+      <td align="right"><code>2026&#8209;10&#8209;31</code></td>
     </tr>
   </tbody>
 </table>
