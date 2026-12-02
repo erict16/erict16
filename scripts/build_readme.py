@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import html
 import json
 import os
 import pathlib
@@ -13,7 +12,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 README_PATH = ROOT / "README.md"
 USERNAME = os.environ.get("GITHUB_USERNAME", "erict16")
 FEATURED_REPO = "ragdoll-mail"
-MAX_RELEASES = 4
+DISPLAY_NAME = "Ragdoll Mail"
+MAX_RELEASES = 5
 
 
 def get_token() -> str:
@@ -40,25 +40,6 @@ def api_get(url: str, token: str) -> Any:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def extract_highlight(body: str) -> str:
-    for raw_line in (body or "").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith(("- ", "* ")):
-            text = line[2:].strip()
-            text = re.sub(r"\s+by\s+@[\w-]+\s+in\s+https?://\S+$", "", text)
-            text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-            first_sentence = re.split(r"(?<=[.!?。])\s+", text)[0].strip()
-            candidate = first_sentence if len(first_sentence) >= 20 else text
-            candidate = candidate.rstrip(".")
-            if len(candidate) > 68:
-                comma_cut = candidate.rfind(",", 24, 68)
-                candidate = candidate[:comma_cut].strip() if comma_cut != -1 else candidate[:67].rstrip() + "…"
-            return candidate
-    return ""
-
-
 def fetch_ragdoll_releases(token: str) -> list[dict[str, str]]:
     items = api_get(
         f"https://api.github.com/repos/{USERNAME}/{FEATURED_REPO}/releases?per_page=15",
@@ -79,7 +60,6 @@ def fetch_ragdoll_releases(token: str) -> list[dict[str, str]]:
             {
                 "tag": tag,
                 "url": rel["html_url"],
-                "highlight": extract_highlight(rel.get("body") or ""),
                 "published_at": published,
             }
         )
@@ -88,36 +68,13 @@ def fetch_ragdoll_releases(token: str) -> list[dict[str, str]]:
     return releases
 
 
-def render_releases_table(releases: list[dict[str, str]]) -> str:
+def render_releases(releases: list[dict[str, str]]) -> str:
     if not releases:
-        return "_No releases yet._"
-
-    repo_url = f"https://github.com/{USERNAME}/{FEATURED_REPO}"
-    rows = [
-        '<table width="1200px">',
-        "  <thead>",
-        "    <tr>",
-        '      <th align="left" colspan="2">Latest Releases</th>',
-        f'      <th align="right"><a href="{repo_url}">Ragdoll&nbsp;Mail</a></th>',
-        "    </tr>",
-        "  </thead>",
-        "  <tbody>",
-    ]
-    for rel in releases:
-        tag_esc = html.escape(rel["tag"])
-        note_esc = html.escape(rel["highlight"]) if rel["highlight"] else "Release"
-        date_esc = html.escape(rel["published_at"]).replace("-", "&#8209;")
-        rows.extend(
-            [
-                "    <tr>",
-                f'      <td width="100px"><a href="{rel["url"]}"><code>{tag_esc}</code></a></td>',
-                f'      <td width="960px">{note_esc}</td>',
-                f'      <td width="140px" align="right"><code>{date_esc}</code></td>',
-                "    </tr>",
-            ]
-        )
-    rows.extend(["  </tbody>", "</table>"])
-    return "\n".join(rows)
+        return "• No releases yet"
+    return "<br>".join(
+        f"• [{DISPLAY_NAME} {rel['tag']}]({rel['url']}) - {rel['published_at']}"
+        for rel in releases
+    )
 
 
 def replace_chunk(content: str, marker: str, chunk: str) -> str:
@@ -140,7 +97,7 @@ def main() -> None:
         return
 
     if releases:
-        content = replace_chunk(content, "recent_releases", render_releases_table(releases))
+        content = replace_chunk(content, "recent_releases", render_releases(releases))
 
     README_PATH.write_text(content, encoding="utf-8")
     print(f"Updated README: {len(releases)} Ragdoll Mail releases.")
