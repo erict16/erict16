@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="184" viewBox="0 0 900 184" role="img" aria-label="Eric Tan — I build small tools that do one job well.">
+  <defs>
+    <radialGradient id="glow" cx="80%" cy="24%" r="52%">
+      <stop offset="0%" stop-color="#2a7b74" stop-opacity="0.10"/>
+      <stop offset="55%" stop-color="#c48b59" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#faf8f5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2a7b74" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#b98052" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#2a7b74" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect x="0.5" y="0.5" width="899" height="183" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <!-- Warm editorial paper canvas -->
+    <rect width="900" height="184" fill="#faf8f5"/>
+    <rect width="900" height="184" fill="url(#glow)"/>
+
+    <!-- Subtle orbital geometry on the right -->
+    <g fill="none" stroke="#171411" stroke-opacity="0.06" stroke-width="1">
+      <circle cx="770" cy="72" r="118"/>
+      <circle cx="770" cy="72" r="78" stroke-dasharray="2 5"/>
+      <ellipse cx="770" cy="72" rx="148" ry="44" transform="rotate(-14 770 72)"/>
+    </g>
+
+    <!-- Subtle dot accents -->
+    <g fill="#6d6459">
+      <circle cx="546" cy="34" r="1.1" opacity="0.22"/>
+      <circle cx="582" cy="64" r="0.8" opacity="0.18"/>
+      <circle cx="614" cy="26" r="1.2" opacity="0.26"/>
+      <circle cx="648" cy="48" r="0.9" opacity="0.20"/>
+      <circle cx="672" cy="82" r="1.0" opacity="0.18"/>
+      <circle cx="708" cy="30" r="1.3" opacity="0.28"/>
+      <circle cx="734" cy="58" r="0.8" opacity="0.20"/>
+      <circle cx="764" cy="22" r="1.1" opacity="0.24"/>
+      <circle cx="798" cy="46" r="1.4" opacity="0.30"/>
+      <circle cx="826" cy="28" r="0.9" opacity="0.22"/>
+      <circle cx="858" cy="54" r="1.2" opacity="0.26"/>
+      <circle cx="874" cy="96" r="0.8" opacity="0.18"/>
+      <circle cx="630" cy="144" r="0.9" opacity="0.16"/>
+      <circle cx="566" cy="118" r="0.8" opacity="0.15"/>
+      <circle cx="498" cy="42" r="0.8" opacity="0.15"/>
+      <circle cx="842" cy="78" r="0.9" opacity="0.20"/>
+    </g>
+    <g fill="#2a7b74">
+      <circle cx="690" cy="40" r="1.6" opacity="0.50"/>
+      <circle cx="816" cy="62" r="1.4" opacity="0.42"/>
+      <circle cx="596" cy="92" r="1.2" opacity="0.32"/>
+    </g>
+
+    <!-- Subtle top hairline highlight -->
+    <rect x="46" y="0" width="180" height="2" fill="url(#accentLine)"/>
+
+    <!-- Left typography block -->
+    <text x="46" y="52"
+      font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+      font-size="11" font-weight="600" letter-spacing="2.4" fill="#2a7b74">
+      FULL-STACK DEV · SINGAPORE
+    </text>
+
+    <text x="45" y="106"
+      font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif"
+      font-size="44" font-weight="400" letter-spacing="-0.5" fill="#171411">
+      Eric Tan
+    </text>
+
+    <text x="46" y="142"
+      font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif"
+      font-size="16" font-style="italic" fill="#5e564d">
+      I build small tools that do one job well.
+    </text>
+
+    <!-- Right minimal metadata + stack pills -->
+    <circle cx="722" cy="100" r="3" fill="#219653"/>
+    <text x="854" y="104" text-anchor="end"
+      font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+      font-size="12.5" letter-spacing="0.3" fill="#3c3731">
+      erict16.github.io
+    </text>
+
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" text-anchor="middle">
+      <rect x="596" y="122" width="70" height="26" rx="13" fill="#f2eee7" stroke="#dfd8cd" stroke-width="1"/>
+      <text x="631" y="139" fill="#3c3731">Python</text>
+
+      <rect x="676" y="122" width="102" height="26" rx="13" fill="#f2eee7" stroke="#dfd8cd" stroke-width="1"/>
+      <text x="727" y="139" fill="#3c3731">TypeScript</text>
+
+      <rect x="788" y="122" width="66" height="26" rx="13" fill="#f2eee7" stroke="#dfd8cd" stroke-width="1"/>
+      <text x="821" y="139" fill="#3c3731">Swift</text>
+    </g>
+  </g>
+
+  <!-- Crisp outer border -->
+  <rect x="0.5" y="0.5" width="899" height="183" rx="14" fill="none" stroke="#e3ddd3" stroke-width="1"/>
+</svg>
