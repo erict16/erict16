@@ -40,21 +40,6 @@ def api_get(url: str, token: str) -> Any:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_all_repos(username: str, token: str) -> list[dict[str, Any]]:
-    repos: list[dict[str, Any]] = []
-    page = 1
-    while page <= 5:
-        url = f"https://api.github.com/users/{username}/repos?type=owner&per_page=100&page={page}"
-        batch = api_get(url, token)
-        if not isinstance(batch, list) or not batch:
-            break
-        repos.extend(batch)
-        if len(batch) < 100:
-            break
-        page += 1
-    return repos
-
-
 def extract_highlight(body: str) -> str:
     for raw_line in (body or "").splitlines():
         line = raw_line.strip()
@@ -67,10 +52,9 @@ def extract_highlight(body: str) -> str:
             first_sentence = re.split(r"(?<=[.!?。])\s+", text)[0].strip()
             candidate = first_sentence if len(first_sentence) >= 20 else text
             candidate = candidate.rstrip(".")
-            if len(candidate) > 64:
-                # Trim at last comma if reasonably long, otherwise hard truncate
-                comma_cut = candidate.rfind(",", 24, 64)
-                candidate = candidate[:comma_cut].strip() if comma_cut != -1 else candidate[:63].rstrip() + "…"
+            if len(candidate) > 68:
+                comma_cut = candidate.rfind(",", 24, 68)
+                candidate = candidate[:comma_cut].strip() if comma_cut != -1 else candidate[:67].rstrip() + "…"
             return candidate
     return ""
 
@@ -104,28 +88,44 @@ def fetch_ragdoll_releases(token: str) -> list[dict[str, str]]:
     return releases
 
 
-def render_releases_list(releases: list[dict[str, str]]) -> str:
+def render_releases_table(releases: list[dict[str, str]]) -> str:
     if not releases:
-        return "<sub>No releases yet.</sub>"
+        return "_No releases yet._"
 
-    lines = []
+    repo_url = f"https://github.com/{USERNAME}/{FEATURED_REPO}"
+    rows = [
+        '<table width="1200px">',
+        "  <thead>",
+        "    <tr>",
+        '      <th align="left" colspan="2">Latest Releases</th>',
+        f'      <th align="right"><a href="{repo_url}">Ragdoll&nbsp;Mail</a></th>',
+        "    </tr>",
+        "  </thead>",
+        "  <tbody>",
+    ]
     for rel in releases:
         tag_esc = html.escape(rel["tag"])
         note_esc = html.escape(rel["highlight"]) if rel["highlight"] else "Release"
-        date_esc = html.escape(rel["published_at"])
-        lines.append(
-            f'<a href="{rel["url"]}"><code>{tag_esc}</code></a> &nbsp;{note_esc} &nbsp;<sub>{date_esc}</sub>'
+        date_esc = html.escape(rel["published_at"]).replace("-", "&#8209;")
+        rows.extend(
+            [
+                "    <tr>",
+                f'      <td width="100px"><a href="{rel["url"]}"><code>{tag_esc}</code></a></td>',
+                f'      <td width="960px">{note_esc}</td>',
+                f'      <td width="140px" align="right"><code>{date_esc}</code></td>',
+                "    </tr>",
+            ]
         )
-    return "<br/>\n".join(lines)
+    rows.extend(["  </tbody>", "</table>"])
+    return "\n".join(rows)
 
 
-def replace_chunk(content: str, marker: str, chunk: str, inline: bool = False) -> str:
+def replace_chunk(content: str, marker: str, chunk: str) -> str:
     pattern = re.compile(
         rf"<!-- {re.escape(marker)} starts -->.*?<!-- {re.escape(marker)} ends -->",
         re.DOTALL,
     )
-    body = chunk if inline else f"\n{chunk}\n"
-    replacement = f"<!-- {marker} starts -->{body}<!-- {marker} ends -->"
+    replacement = f"<!-- {marker} starts -->\n{chunk}\n<!-- {marker} ends -->"
     return pattern.sub(replacement, content, count=1)
 
 
@@ -134,25 +134,16 @@ def main() -> None:
     content = README_PATH.read_text(encoding="utf-8")
 
     try:
-        user = api_get(f"https://api.github.com/users/{USERNAME}", token)
-        repos = fetch_all_repos(USERNAME, token)
         releases = fetch_ragdoll_releases(token)
     except Exception as exc:
         print(f"Skipping update due to GitHub API error: {exc}")
         return
 
-    original_repos = [r for r in repos if not r.get("fork") and not r.get("private")]
-    total_stars = sum(int(r.get("stargazers_count", 0)) for r in original_repos)
-    followers = int(user.get("followers", 0))
-
-    stats_text = f"{total_stars:,} stars, {followers:,} followers"
-    content = replace_chunk(content, "github_stats", stats_text, inline=True)
-
     if releases:
-        content = replace_chunk(content, "recent_releases", render_releases_list(releases))
+        content = replace_chunk(content, "recent_releases", render_releases_table(releases))
 
     README_PATH.write_text(content, encoding="utf-8")
-    print(f"Updated README: {stats_text}, {len(releases)} Ragdoll Mail releases.")
+    print(f"Updated README: {len(releases)} Ragdoll Mail releases.")
 
 
 if __name__ == "__main__":
