@@ -6,50 +6,14 @@ import os
 import pathlib
 import re
 import subprocess
-import urllib.error
 import urllib.request
 from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 README_PATH = ROOT / "README.md"
 USERNAME = os.environ.get("GITHUB_USERNAME", "erict16")
-MAX_RELEASES = 6
-
-DISPLAY_NAMES = {
-    "ragdoll-mail": "Ragdoll Mail",
-    "oltc-selector": "OLTC Selector",
-    "tuyi": "Tuyi · 图译",
-    "500words": "500 Words",
-    "avr-demo-cabinet": "AVR Demo Cabinet",
-    "dwg-converter-pro": "DWG Converter Pro",
-    "skills-vault": "Skills Vault",
-}
-
-SHORT_DESCRIPTIONS = {
-    "ragdoll-mail": "AI-ready mail app & CLI for macOS and Windows",
-    "oltc-selector": "Bilingual tap-changer selector & type designation tool",
-    "tuyi": "DWG/DXF CAD drawing translator (36 languages, no AutoCAD)",
-    "500words": "Private daily writing app — five hundred words a day",
-}
-
-EMOJI_RE = re.compile(
-    "["
-    "\U0001F1E0-\U0001F1FF"
-    "\U0001F300-\U0001F5FF"
-    "\U0001F600-\U0001F64F"
-    "\U0001F680-\U0001F6FF"
-    "\U0001F700-\U0001F77F"
-    "\U0001F780-\U0001F7FF"
-    "\U0001F800-\U0001F8FF"
-    "\U0001F900-\U0001F9FF"
-    "\U0001FA00-\U0001FAFF"
-    "\u2600-\u26FF"
-    "\u2700-\u27BF"
-    "\uFE0F"
-    "\u200D"
-    "]+",
-    flags=re.UNICODE,
-)
+FEATURED_REPO = "ragdoll-mail"
+MAX_RELEASES = 4
 
 
 def get_token() -> str:
@@ -91,98 +55,65 @@ def fetch_all_repos(username: str, token: str) -> list[dict[str, Any]]:
     return repos
 
 
-def strip_emoji(text: str) -> str:
-    return re.sub(r"\s+", " ", EMOJI_RE.sub("", text or "")).strip()
-
-
-def extract_subtitle(repo_name: str, tag_name: str, raw_title: str) -> str:
-    title = strip_emoji(raw_title)
-    if not title:
-        return ""
-
-    display = DISPLAY_NAMES.get(repo_name, repo_name)
-    candidates = [
-        display,
-        repo_name,
-        repo_name.replace("-", " "),
-        tag_name,
-        tag_name.lstrip("vV"),
-    ]
-    # Also split bilingual display names like "Tuyi · 图译"
-    for part in re.split(r"[·/|]+", display):
-        part = part.strip()
-        if part:
-            candidates.append(part)
-
-    cleaned = title
-    for token in sorted(set(candidates), key=len, reverse=True):
-        if not token:
+def extract_highlight(body: str) -> str:
+    for raw_line in (body or "").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
             continue
-        cleaned = re.sub(re.escape(token), "", cleaned, flags=re.IGNORECASE)
+        if line.startswith(("- ", "* ")):
+            text = line[2:].strip()
+            # Strip GitHub auto-generated "by @user in https://..." suffix
+            text = re.sub(r"\s+by\s+@[\w-]+\s+in\s+https?://\S+$", "", text)
+            # Strip markdown links [label](url) -> label
+            text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+            # Keep only the first sentence if long
+            first_sentence = re.split(r"(?<=[.!?。])\s+", text)[0].strip()
+            candidate = first_sentence if len(first_sentence) >= 24 else text
+            if len(candidate) > 82:
+                candidate = candidate[:81].rstrip() + "…"
+            return candidate
+    return ""
 
-    cleaned = re.sub(r"^[\s\-–—·:|vV]+|[\s\-–—·:|]+$", "", cleaned).strip()
-    return cleaned
 
+def fetch_ragdoll_releases(token: str) -> list[dict[str, str]]:
+    items = api_get(
+        f"https://api.github.com/repos/{USERNAME}/{FEATURED_REPO}/releases?per_page=15",
+        token,
+    )
+    if not isinstance(items, list):
+        return []
 
-def fetch_latest_releases(repos: list[dict[str, Any]], token: str) -> list[dict[str, str]]:
     releases: list[dict[str, str]] = []
-    for repo in repos:
-        if repo.get("fork") or repo.get("private") or repo.get("archived"):
+    for rel in items:
+        if rel.get("draft") or rel.get("prerelease"):
             continue
-        repo_name = repo["name"]
-        try:
-            items = api_get(
-                f"https://api.github.com/repos/{USERNAME}/{repo_name}/releases?per_page=10",
-                token,
-            )
-        except urllib.error.HTTPError:
+        tag = (rel.get("tag_name") or "").strip()
+        published = (rel.get("published_at") or "")[:10]
+        if not tag or tag.lower() == "nightly" or not published:
             continue
-        except Exception:
-            continue
-
-        if not isinstance(items, list):
-            continue
-
-        for rel in items:
-            if rel.get("draft") or rel.get("prerelease"):
-                continue
-            tag = (rel.get("tag_name") or "").strip()
-            if not tag or tag.lower() == "nightly":
-                continue
-            published = (rel.get("published_at") or "")[:10]
-            if not published:
-                continue
-
-            releases.append(
-                {
-                    "repo": repo_name,
-                    "display_name": DISPLAY_NAMES.get(repo_name, repo_name),
-                    "description": SHORT_DESCRIPTIONS.get(
-                        repo_name, strip_emoji(repo.get("description") or "")
-                    ),
-                    "repo_url": repo["html_url"],
-                    "tag": tag,
-                    "subtitle": extract_subtitle(repo_name, tag, rel.get("name") or ""),
-                    "url": rel["html_url"],
-                    "published_at": published,
-                }
-            )
-            break  # Keep only the latest stable release per repo
-
-    releases.sort(key=lambda r: r["published_at"], reverse=True)
-    return releases[:MAX_RELEASES]
+        releases.append(
+            {
+                "tag": tag,
+                "url": rel["html_url"],
+                "highlight": extract_highlight(rel.get("body") or ""),
+                "published_at": published,
+            }
+        )
+        if len(releases) >= MAX_RELEASES:
+            break
+    return releases
 
 
 def render_releases_table(releases: list[dict[str, str]]) -> str:
     if not releases:
-        return "_No public releases yet._"
+        return "_No releases yet._"
 
     rows = [
         '<table width="100%">',
         "  <thead>",
         "    <tr>",
-        '      <th align="left" width="180px">Project</th>',
-        '      <th align="left" width="560px">Latest Release</th>',
+        '      <th align="left" width="120px">Version</th>',
+        '      <th align="left" width="620px">Highlights</th>',
         '      <th align="right" width="140px">Released</th>',
         "    </tr>",
         "  </thead>",
@@ -190,19 +121,13 @@ def render_releases_table(releases: list[dict[str, str]]) -> str:
     ]
     for rel in releases:
         tag_esc = html.escape(rel["tag"])
-        name_esc = html.escape(rel["display_name"]).replace(" ", "&nbsp;")
+        note_esc = html.escape(rel["highlight"]) if rel["highlight"] else "Release"
         date_esc = html.escape(rel["published_at"]).replace("-", "&#8209;")
-        note = rel["subtitle"] or rel.get("description") or ""
-        if len(note) > 68:
-            note = note[:67].rstrip() + "…"
-        release_cell = f'<a href="{rel["url"]}"><code>{tag_esc}</code></a>'
-        if note:
-            release_cell += f" &nbsp;<sub>{html.escape(note)}</sub>"
         rows.extend(
             [
                 "    <tr>",
-                f'      <td><a href="{rel["repo_url"]}"><strong>{name_esc}</strong></a></td>',
-                f"      <td>{release_cell}</td>",
+                f'      <td><a href="{rel["url"]}"><code>{tag_esc}</code></a></td>',
+                f"      <td>{note_esc}</td>",
                 f'      <td align="right"><code>{date_esc}</code></td>',
                 "    </tr>",
             ]
@@ -228,6 +153,7 @@ def main() -> None:
     try:
         user = api_get(f"https://api.github.com/users/{USERNAME}", token)
         repos = fetch_all_repos(USERNAME, token)
+        releases = fetch_ragdoll_releases(token)
     except Exception as exc:
         print(f"Skipping update due to GitHub API error: {exc}")
         return
@@ -236,20 +162,19 @@ def main() -> None:
     total_stars = sum(int(r.get("stargazers_count", 0)) for r in original_repos)
     followers = int(user.get("followers", 0))
 
-    stats_text = f"{total_stars:,} stars · {followers:,} followers · {len(original_repos)} repos"
+    stats_text = f"{total_stars:,} stars · {followers:,} followers"
     content = replace_chunk(content, "github_stats", stats_text, inline=True)
 
-    ragdoll_repo = next((r for r in original_repos if r.get("name") == "ragdoll-mail"), None)
+    ragdoll_repo = next((r for r in original_repos if r.get("name") == FEATURED_REPO), None)
     if ragdoll_repo is not None:
         ragdoll_stars = int(ragdoll_repo.get("stargazers_count", 0))
         content = replace_chunk(content, "ragdoll_stars", f"★ {ragdoll_stars:,}", inline=True)
 
-    releases = fetch_latest_releases(original_repos, token)
     if releases:
         content = replace_chunk(content, "recent_releases", render_releases_table(releases))
 
     README_PATH.write_text(content, encoding="utf-8")
-    print(f"Updated README: {stats_text}, {len(releases)} latest releases.")
+    print(f"Updated README: {stats_text}, {len(releases)} Ragdoll Mail releases.")
 
 
 if __name__ == "__main__":
