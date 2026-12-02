@@ -62,15 +62,15 @@ def extract_highlight(body: str) -> str:
             continue
         if line.startswith(("- ", "* ")):
             text = line[2:].strip()
-            # Strip GitHub auto-generated "by @user in https://..." suffix
             text = re.sub(r"\s+by\s+@[\w-]+\s+in\s+https?://\S+$", "", text)
-            # Strip markdown links [label](url) -> label
             text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-            # Keep only the first sentence if long
             first_sentence = re.split(r"(?<=[.!?。])\s+", text)[0].strip()
-            candidate = first_sentence if len(first_sentence) >= 24 else text
-            if len(candidate) > 82:
-                candidate = candidate[:81].rstrip() + "…"
+            candidate = first_sentence if len(first_sentence) >= 20 else text
+            candidate = candidate.rstrip(".")
+            if len(candidate) > 64:
+                # Trim at last comma if reasonably long, otherwise hard truncate
+                comma_cut = candidate.rfind(",", 24, 64)
+                candidate = candidate[:comma_cut].strip() if comma_cut != -1 else candidate[:63].rstrip() + "…"
             return candidate
     return ""
 
@@ -104,36 +104,19 @@ def fetch_ragdoll_releases(token: str) -> list[dict[str, str]]:
     return releases
 
 
-def render_releases_table(releases: list[dict[str, str]]) -> str:
+def render_releases_list(releases: list[dict[str, str]]) -> str:
     if not releases:
-        return "_No releases yet._"
+        return "<sub>No releases yet.</sub>"
 
-    rows = [
-        '<table width="100%">',
-        "  <thead>",
-        "    <tr>",
-        '      <th align="left" width="120px">Version</th>',
-        '      <th align="left" width="620px">Highlights</th>',
-        '      <th align="right" width="140px">Released</th>',
-        "    </tr>",
-        "  </thead>",
-        "  <tbody>",
-    ]
+    lines = []
     for rel in releases:
         tag_esc = html.escape(rel["tag"])
         note_esc = html.escape(rel["highlight"]) if rel["highlight"] else "Release"
-        date_esc = html.escape(rel["published_at"]).replace("-", "&#8209;")
-        rows.extend(
-            [
-                "    <tr>",
-                f'      <td><a href="{rel["url"]}"><code>{tag_esc}</code></a></td>',
-                f"      <td>{note_esc}</td>",
-                f'      <td align="right"><code>{date_esc}</code></td>',
-                "    </tr>",
-            ]
+        date_esc = html.escape(rel["published_at"])
+        lines.append(
+            f'<a href="{rel["url"]}"><code>{tag_esc}</code></a> &nbsp;{note_esc} &nbsp;<sub>{date_esc}</sub>'
         )
-    rows.extend(["  </tbody>", "</table>"])
-    return "\n".join(rows)
+    return "<br/>\n".join(lines)
 
 
 def replace_chunk(content: str, marker: str, chunk: str, inline: bool = False) -> str:
@@ -162,16 +145,11 @@ def main() -> None:
     total_stars = sum(int(r.get("stargazers_count", 0)) for r in original_repos)
     followers = int(user.get("followers", 0))
 
-    stats_text = f"{total_stars:,} stars · {followers:,} followers"
+    stats_text = f"{total_stars:,} stars, {followers:,} followers"
     content = replace_chunk(content, "github_stats", stats_text, inline=True)
 
-    ragdoll_repo = next((r for r in original_repos if r.get("name") == FEATURED_REPO), None)
-    if ragdoll_repo is not None:
-        ragdoll_stars = int(ragdoll_repo.get("stargazers_count", 0))
-        content = replace_chunk(content, "ragdoll_stars", f"★ {ragdoll_stars:,}", inline=True)
-
     if releases:
-        content = replace_chunk(content, "recent_releases", render_releases_table(releases))
+        content = replace_chunk(content, "recent_releases", render_releases_list(releases))
 
     README_PATH.write_text(content, encoding="utf-8")
     print(f"Updated README: {stats_text}, {len(releases)} Ragdoll Mail releases.")
