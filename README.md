@@ -1,4 +1,4 @@
-👋 Hey, I'm **Eric Tan** — building **[Ragdoll Mail](https://erict16.github.io/ragdoll-mail/)**, an open-source mail app & CLI your AI agents can safely use.
+👋 Hey, I'm **Eric Tan** — building **[Raymail](https://erict16.github.io/raymail/)**, an open-source mail app & CLI built for AI agents.
 
 <table width="1200px" cellspacing="0" cellpadding="0">
 <tr>
