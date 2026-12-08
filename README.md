@@ -7,7 +7,7 @@
 **Latest Releases**
 
 <!-- recent_releases starts -->
-• [Ragdoll Mail v0.16.0](https://github.com/erict16/glintmail/releases/tag/v0.16.0) - 2026-12-07<br>• [Ragdoll Mail v0.15.0](https://github.com/erict16/glintmail/releases/tag/v0.15.0) - 2026-12-03<br>• [Ragdoll Mail v0.14.0](https://github.com/erict16/glintmail/releases/tag/v0.14.0) - 2026-12-02<br>• [Ragdoll Mail v0.13.2](https://github.com/erict16/glintmail/releases/tag/v0.13.2) - 2026-12-02<br>• [Ragdoll Mail v0.13.1](https://github.com/erict16/glintmail/releases/tag/v0.13.1) - 2026-12-01
+• [Ragdoll Mail v0.16.1](https://github.com/erict16/glintmail/releases/tag/v0.16.1) - 2026-12-08<br>• [Ragdoll Mail v0.16.0](https://github.com/erict16/glintmail/releases/tag/v0.16.0) - 2026-12-07<br>• [Ragdoll Mail v0.15.0](https://github.com/erict16/glintmail/releases/tag/v0.15.0) - 2026-12-03<br>• [Ragdoll Mail v0.14.0](https://github.com/erict16/glintmail/releases/tag/v0.14.0) - 2026-12-02<br>• [Ragdoll Mail v0.13.2](https://github.com/erict16/glintmail/releases/tag/v0.13.2) - 2026-12-02
 <!-- recent_releases ends -->
 </td>
 </tr>
