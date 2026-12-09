@@ -11,8 +11,8 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 README_PATH = ROOT / "README.md"
 USERNAME = os.environ.get("GITHUB_USERNAME", "erict16")
-FEATURED_REPO = "ragdoll-mail"
-DISPLAY_NAME = "Ragdoll Mail"
+FEATURED_REPO = "glintmail"
+DISPLAY_NAME = "Glintmail"
 MAX_RELEASES = 5
 
 
@@ -40,7 +40,7 @@ def api_get(url: str, token: str) -> Any:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_ragdoll_releases(token: str) -> list[dict[str, str]]:
+def fetch_releases(token: str) -> list[dict[str, str]]:
     items = api_get(
         f"https://api.github.com/repos/{USERNAME}/{FEATURED_REPO}/releases?per_page=15",
         token,
@@ -91,7 +91,7 @@ def main() -> None:
     content = README_PATH.read_text(encoding="utf-8")
 
     try:
-        releases = fetch_ragdoll_releases(token)
+        releases = fetch_releases(token)
     except Exception as exc:
         print(f"Skipping update due to GitHub API error: {exc}")
         return
@@ -100,7 +100,7 @@ def main() -> None:
         content = replace_chunk(content, "recent_releases", render_releases(releases))
 
     README_PATH.write_text(content, encoding="utf-8")
-    print(f"Updated README: {len(releases)} Ragdoll Mail releases.")
+    print(f"Updated README: {len(releases)} {DISPLAY_NAME} releases.")
 
 
 if __name__ == "__main__":
