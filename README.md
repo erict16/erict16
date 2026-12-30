@@ -7,7 +7,7 @@
 **Latest Releases**
 
 <!-- recent_releases starts -->
-• [Glintmail v0.19.6](https://github.com/erict16/glintmail/releases/tag/v0.19.6) - 2026-12-30<br>• [Glintmail v0.19.5](https://github.com/erict16/glintmail/releases/tag/v0.19.5) - 2026-12-29<br>• [Glintmail v0.19.2](https://github.com/erict16/glintmail/releases/tag/v0.19.2) - 2026-12-25<br>• [Glintmail v0.19.1](https://github.com/erict16/glintmail/releases/tag/v0.19.1) - 2026-12-21<br>• [Glintmail v0.19.0](https://github.com/erict16/glintmail/releases/tag/v0.19.0) - 2026-12-20
+• [Glintmail v0.19.7](https://github.com/erict16/glintmail/releases/tag/v0.19.7) - 2026-12-30<br>• [Glintmail v0.19.6](https://github.com/erict16/glintmail/releases/tag/v0.19.6) - 2026-12-30<br>• [Glintmail v0.19.5](https://github.com/erict16/glintmail/releases/tag/v0.19.5) - 2026-12-29<br>• [Glintmail v0.19.2](https://github.com/erict16/glintmail/releases/tag/v0.19.2) - 2026-12-25<br>• [Glintmail v0.19.1](https://github.com/erict16/glintmail/releases/tag/v0.19.1) - 2026-12-21
 <!-- recent_releases ends -->
 </td>
 </tr>
